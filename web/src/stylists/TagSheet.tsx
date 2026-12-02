@@ -36,7 +36,7 @@ export function TagSheet({
 }) {
   const api = useApi()
   const titleId = useId()
-  const sheet = useRef<HTMLDivElement>(null)
+  const sheet = useRef<HTMLDialogElement>(null)
   const [service, setService] = useState<ServiceType | null>(photo.service)
   const [hairType, setHairType] = useState<HairType | null>(photo.hairType)
   const [texture, setTexture] = useState<Texture | null>(photo.texture)
@@ -47,12 +47,15 @@ export function TagSheet({
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // A native modal dialog: the browser keeps focus inside it, makes the page behind inert, and returns focus to the
+  // photo's button when it closes. Same pattern as the client Portfolio dialog.
   useEffect(() => {
-    sheet.current?.focus()
-    const escape = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', escape)
-    return () => document.removeEventListener('keydown', escape)
-  }, [onClose])
+    const dialog = sheet.current
+    if (!dialog) return
+    if (typeof dialog.showModal === 'function') dialog.showModal()
+    else dialog.setAttribute('open', '')
+    return () => dialog.close?.()
+  }, [])
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true)
@@ -78,8 +81,20 @@ export function TagSheet({
 
   const others = photos.filter((p) => p.id !== photo.id)
   return (
-    <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={sheet} tabIndex={-1}>
+    <dialog
+      ref={sheet}
+      className="sheet"
+      aria-labelledby={titleId}
+      // Escape closes through onCancel, not onClose: the effect's cleanup calls close(), and in StrictMode that close
+      // event would unmount the sheet it had just reopened.
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      // A tap on the backdrop lands on the dialog itself; taps on the content land on .sheet-body.
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="sheet-body">
         <div className="sheet-head">
           {photo.url && <img src={photo.url} alt="" />}
           <h2 id={titleId}>Tag this photo</h2>
@@ -149,7 +164,7 @@ export function TagSheet({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 

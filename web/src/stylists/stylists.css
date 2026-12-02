@@ -133,35 +133,36 @@
   cursor: pointer;
 }
 
-/* The tag sheet: a bottom sheet on a phone, a centred panel on a wider screen. */
-.sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: rgb(15 27 45 / 0.5);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
+/* The tag sheet: a native modal dialog, a bottom sheet on a phone and a centred panel on a wider screen. The padding
+   and the scrolling sit on .sheet-body, so a click on the dialog element itself (not its scrollbar) is the backdrop. */
 .sheet {
   width: 100%;
   max-width: var(--measure);
   max-height: 92vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  overflow: hidden;
   background: var(--color-surface-raised);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: var(--space-4) var(--space-4) var(--space-6);
   box-shadow: var(--shadow-2);
 }
 
-@media (min-width: 48rem) {
-  .sheet-backdrop {
-    align-items: center;
-  }
+.sheet::backdrop {
+  background: rgb(15 27 45 / 0.5);
+}
 
+.sheet-body {
+  max-height: 92vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+@media (min-width: 48rem) {
   .sheet {
+    margin: auto;
     border-radius: var(--radius-lg);
   }
 }
