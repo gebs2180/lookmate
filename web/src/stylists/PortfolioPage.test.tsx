@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { respond } from '../test/auth0'
@@ -97,6 +97,29 @@ describe('PortfolioPage', () => {
       before: true,
       pairPhotoId: 'p2',
     })
+  })
+
+  it('opens the tag sheet as a modal dialog that Escape and the backdrop close', async () => {
+    stubApi({ [`GET /api/orgs/${ORG}/photos`]: () => [photo('p1')] })
+    renderAt(`/stylist/${ORG}/portfolio`, '/stylist/:orgId/portfolio', <PortfolioPage />)
+    const open = async () => {
+      await userEvent.click(await screen.findByRole('button', { name: 'Tag photo 1, not tagged' }))
+      return screen.getByRole('dialog', { name: 'Tag this photo' })
+    }
+
+    const sheet = await open()
+    expect(sheet.tagName).toBe('DIALOG')
+    expect(sheet).toHaveAttribute('open')
+    // Escape on a modal dialog fires cancel.
+    fireEvent(sheet, new Event('cancel', { cancelable: true }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    // A click on the dialog element itself is the backdrop; one inside the content isn't.
+    const again = await open()
+    await userEvent.click(within(again).getByRole('heading', { name: 'Tag this photo' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(again)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('moves a photo later by sending the whole new order', async () => {
