@@ -6,7 +6,7 @@ FROM golang:1.27.4-bookworm AS age
 ARG AGE_VERSION=v1.3.2
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath -ldflags "-s -w" filippo.io/age/cmd/age@${AGE_VERSION}
 
-FROM postgres:18
+FROM postgres:19
 # rclone from its release, not Debian's: the packaged 1.60 got 501 NotImplemented from R2 on every first
 # attempt (2026-10-28). Bump the version and both checksums together (downloads.rclone.org/<version>/SHA256SUMS).
 ARG RCLONE_VERSION=v1.76.0
