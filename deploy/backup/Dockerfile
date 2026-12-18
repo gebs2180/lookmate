@@ -2,7 +2,7 @@
 # Also has the server binaries, which restore-test.sh (run on Zach's machine with the key) uses to restore into a throwaway cluster.
 # age built from source on a current Go: the Debian package and the v1.3.2 release binary both use a Go whose
 # stdlib CVEs fail the Images scan (2026-11-23). go install checks the module against sum.golang.org.
-FROM golang:1.27.4-bookworm AS age
+FROM golang:1.27.5-bookworm AS age
 ARG AGE_VERSION=v1.3.2
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath -ldflags "-s -w" filippo.io/age/cmd/age@${AGE_VERSION}
 
